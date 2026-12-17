@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little Loom Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="login">
+  <div class="login-side">
+    <div class="brand" style="color:#fff"><i></i>Little Loom</div>
+    <div>
+      <h1>Kidswear, fabric and stock in one place.</h1>
+      <p>Billing, inventory, suppliers and reports for the shop, kept simple for daily use.</p>
+    </div>
+    <div class="stripe"></div>
+  </div>
+  <div class="login-box">
+    <div class="login-card" id="loginCard">
+      <h2>Sign in</h2>
+      <p class="sub">Use your staff account to continue.</p>
+      <div class="field"><label for="lg-email">Email</label><input id="lg-email" type="email" autocomplete="username" placeholder="you@littleloom.in"></div>
+      <div class="field"><label for="lg-pw">Password</label><input id="lg-pw" type="password" autocomplete="current-password"></div>
+      <p class="form-err" id="lg-err" role="alert"></p>
+      <button class="btn primary block" data-act="login">Sign in</button>
+      <p class="hint">Sample owner login: admin@littleloom.in / admin123<br>Sample cashier login: priya@littleloom.in / cashier123</p>
+      <p style="margin-top:14px"><button class="link" data-act="forgot">Forgot password?</button></p>
+    </div>
+    <div class="login-card hidden" id="forgotCard">
+      <h2>Reset password</h2>
+      <p class="sub">Enter your email and we will send a reset link.</p>
+      <div class="field"><label for="fg-email">Email</label><input id="fg-email" type="email" placeholder="you@littleloom.in"></div>
+      <button class="btn primary block" data-act="forgot-send">Send reset link</button>
+      <p style="margin-top:14px"><button class="link" data-act="forgot">Back to sign in</button></p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" class="hidden">
+<div id="backdrop" data-act="menu"></div>
+<aside id="side">
+  <div class="brand"><i></i>Little Loom</div>
+  <nav class="nav" id="nav">
+    <a data-go="dashboard" data-mod="dashboard">Dashboard</a>
+    <div class="nav-group">Catalogue</div>
+    <a data-go="products" data-mod="products">Products</a>
+    <a data-go="categories" data-mod="products">Categories and brands</a>
+    <a data-go="inventory" data-mod="inventory">Inventory</a>
+    <div class="nav-group">Buying</div>
+    <a data-go="purchases" data-mod="purchases">Purchases</a>
+    <div class="nav-group">Selling</div>
+    <a data-go="billing" data-mod="billing">New bill</a>
+    <a data-go="orders" data-mod="orders">Orders</a>
+    <a data-go="invoices" data-mod="invoices">Invoices</a>
+    <a data-go="returns" data-mod="returns">Returns and exchanges</a>
+    <a data-go="customers" data-mod="customers">Customers</a>
+    <a data-go="offers" data-mod="offers">Offers</a>
+    <div class="nav-group">Business</div>
+    <a data-go="accounts" data-mod="accounts">Accounts</a>
+    <a data-go="reports" data-mod="reports">Reports</a>
+    <a data-go="staff" data-mod="staff">Staff and roles</a>
+    <a data-go="settings" data-mod="settings">Settings</a>
+  </nav>
+</aside>
+
+<div class="main">
+  <header class="top">
+    <button class="btn sm menu-btn" data-act="menu" aria-label="Open menu">Menu</button>
+    <h2 id="pageTitle">Dashboard</h2>
+    <input type="search" id="gsearch" placeholder="Search products, orders, customers" aria-label="Search everything">
+    <button class="me" data-go="profile"><span class="avatar" id="meAvatar">AK</span><span id="meName">Anitha K.</span></button>
+    <button class="btn sm" data-act="logout">Log out</button>
+  </header>
+
+  <main class="content">
+
+  <!-- Dashboard -->
+  <section class="view" id="v-dashboard" data-title="Dashboard">
+    <div class="page-head"><div class="grow"><h3 id="greet">Good morning</h3><p>Here is how the shop is doing today.</p></div>
+      <div class="quick"><button class="btn primary" data-go="billing">New bill</button><button class="btn" data-act="new-product">Add product</button><button class="btn" data-act="add" data-ent="pos">Create purchase order</button></div></div>
+    <div id="lowAlert"></div>
+    <div class="grid g4" id="stats"></div>
+    <div class="spacer"></div>
+    <div class="grid g-main">
+      <div class="card"><h4>Sales, last 7 days</h4><div class="bars-wrap"><div class="bars" id="bars"></div></div></div>
+      <div class="card"><h4>Top selling this week</h4><div id="topList"></div></div>
+    </div>
+    <div class="spacer"></div>
+    <h4 class="sec">Recent orders</h4>
+    <div data-list="recent"></div>
+  </section>
+
+  <!-- Products -->
+  <section class="view" id="v-products" data-title="Products">
+    <div class="page-head"><div class="grow"><h3>Products</h3><p id="prodSub"></p></div></div>
+    <div data-list="products"></div>
+  </section>
+
+  <section class="view" id="v-product-form" data-title="Product" data-parent="products">
+    <div class="page-head"><div class="grow"><div class="crumb"><a data-go="products">Products</a> / <span id="pfCrumb">Add product</span></div><h3 id="pfTitle">Add product</h3></div>
+      <button class="btn" data-go="products">Cancel</button><button class="btn primary" data-act="save-product">Save product</button></div>
+    <p class="form-err" id="pfErr" role="alert"></p>
+    <div class="grid g-main" id="productForm">
+      <div>
+        <div class="card"><h4>Basic details</h4><div class="form-grid">
+          <div class="field full"><label>Product name *</label><input name="name" placeholder="e.g. Cotton romper"></div>
+          <div class="field"><label>SKU *</label><input name="sku" placeholder="LL-ROM-001"></div>
+          <div class="field"><label>Category *</label><select name="categoryId"></select></div>
+          <div class="field"><label>Brand</label><select name="brandId"></select></div>
+          <div class="field"><label>Fabric</label><select name="fabric"><option>100% cotton</option><option>Cotton blend</option><option>Denim</option><option>Fleece</option><option>Muslin</option></select></div>
+          <div class="field"><label>Gender</label><select name="gender"><option>Girls</option><option>Boys</option><option>Unisex</option></select></div>
+          <div class="field"><label>Age group</label><select name="age"><option>Newborn</option><option>1-3 years</option><option>4-7 years</option><option>8-14 years</option></select></div>
+          <div class="field full"><label>Description</label><textarea name="desc" rows="3"></textarea></div></div></div>
+        <div class="spacer"></div>
+        <div class="card flush"><div style="padding:16px 18px 0;display:flex;justify-content:space-between;align-items:center"><h4>Variants</h4><button class="btn sm" data-act="var-add">Add variant</button></div>
+          <div data-list="variants"></div>
+          <p class="note">Stock on existing variants changes only through Inventory, so the history stays accurate.</p></div>
+      </div>
+      <div>
+        <div class="card"><h4>Pricing</h4>
+          <div class="field"><label>Cost price (₹) *</label><input name="cost" type="number" min="0"></div>
+          <div class="field"><label>Selling price (₹, before GST) *</label><input name="price" type="number" min="1"></div>
+          <div class="field"><label>GST rate</label><select name="gst"></select></div>
+          <div class="field"><label>Reorder level</label><input name="reorder" type="number" min="0" value="5"></div></div>
+        <div class="spacer"></div>
+        <div class="card"><h4>Images</h4><div id="pfImgs" class="thumbs"></div>
+          <label class="upload" for="pfFile">Click to add photos (up to 3)</label><input id="pfFile" type="file" accept="image/*" multiple hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-categories" data-title="Categories and brands">
+    <div class="page-head"><div class="grow"><h3>Categories and brands</h3></div></div>
+    <div class="grid g2"><div data-list="categories"></div><div data-list="brands"></div></div>
+  </section>
+
+  <!-- Inventory -->
+  <section class="view" id="v-inventory" data-title="Inventory">
+    <div class="page-head"><div class="grow"><h3>Inventory</h3><p>Stock by size and colour, with a record of every change.</p></div><button class="btn primary" data-act="adjust-new">Adjust stock</button></div>
+    <div class="tabs"><button class="on" data-tab="inv-stock">Stock overview</button><button data-tab="inv-low">Low stock</button><button data-tab="inv-moves">Stock history</button><button data-tab="inv-dmg">Damaged stock</button><button data-tab="inv-labels">Barcode labels</button></div>
+    <div class="tabpanel on" id="inv-stock"><div data-list="stock"></div></div>
+    <div class="tabpanel" id="inv-low"><div data-list="low"></div></div>
+    <div class="tabpanel" id="inv-moves"><div data-list="moves"></div></div>
+    <div class="tabpanel" id="inv-dmg"><div class="grid g3" id="dmgStats"></div><div class="spacer"></div><div data-list="damaged"></div></div>
+    <div class="tabpanel" id="inv-labels"><div class="card" style="max-width:520px"><h4>Print labels</h4>
+      <div class="field"><label>Item</label><select id="lbItem"></select></div>
+      <div class="field"><label>Number of labels</label><input id="lbQty" type="number" min="1" max="200" value="12"></div>
+      <button class="btn primary" data-act="labels">Print labels</button></div></div>
+  </section>
+
+  <!-- Purchases -->
+  <section class="view" id="v-purchases" data-title="Purchases">
+    <div class="page-head"><div class="grow"><h3>Purchases</h3></div></div>
+    <div class="tabs"><button class="on" data-tab="pu-sup">Suppliers</button><button data-tab="pu-po">Purchase orders</button><button data-tab="pu-grn">Goods received</button><button data-tab="pu-pay">Supplier payments</button></div>
+    <div class="tabpanel on" id="pu-sup"><div data-list="suppliers"></div></div>
+    <div class="tabpanel" id="pu-po"><div data-list="pos"></div></div>
+    <div class="tabpanel" id="pu-grn"><div data-list="grn"></div></div>
+    <div class="tabpanel" id="pu-pay"><div data-list="supay"></div></div>
+  </section>
+
+  <!-- Billing -->
+  <section class="view" id="v-billing" data-title="New bill">
+    <div class="page-head"><div class="grow"><h3>New bill</h3><p>Tap a product to add it to the bill.</p></div></div>
+    <div class="pos">
+      <div class="card"><input type="search" id="billSearch" placeholder="Scan barcode or search product" aria-label="Search products"><div class="tiles" id="tiles"></div></div>
+      <div class="card" id="billPanel"></div>
+    </div>
+    <div class="bill-bar" id="billBar"></div>
+  </section>
+
+  <!-- Orders -->
+  <section class="view" id="v-orders" data-title="Orders">
+    <div class="page-head"><div class="grow"><h3>Orders</h3></div></div>
+    <div data-list="orders"></div>
+  </section>
+  <section class="view" id="v-order-detail" data-title="Order detail" data-parent="orders"><div id="orderDetail"></div></section>
+
+  <!-- Invoices -->
+  <section class="view" id="v-invoices" data-title="Invoices">
+    <div class="page-head"><div class="grow"><h3>Invoices</h3></div></div>
+    <div data-list="invoices"></div>
+  </section>
+  <section class="view" id="v-invoice-view" data-title="Invoice" data-parent="invoices"><div id="invoiceView"></div></section>
+
+  <!-- Returns -->
+  <section class="view" id="v-returns" data-title="Returns and exchanges">
+    <div class="page-head"><div class="grow"><h3>Returns and exchanges</h3><p>Approved returns put the item back into stock.</p></div></div>
+    <div data-list="returns"></div>
+  </section>
+
+  <!-- Customers -->
+  <section class="view" id="v-customers" data-title="Customers">
+    <div class="page-head"><div class="grow"><h3>Customers</h3></div></div>
+    <div data-list="customers"></div>
+  </section>
+  <section class="view" id="v-customer-detail" data-title="Customer profile" data-parent="customers">
+    <div id="custDetail"></div><div class="spacer"></div><h4 class="sec">Purchase history</h4><div data-list="custOrders"></div>
+  </section>
+
+  <!-- Offers -->
+  <section class="view" id="v-offers" data-title="Offers">
+    <div class="page-head"><div class="grow"><h3>Offers</h3><p>Discounts and sales apply automatically at billing. Coupons are typed in by the cashier.</p></div></div>
+    <div class="tabs"><button class="on" data-tab="of-disc">Discounts</button><button data-tab="of-coupon">Coupons</button><button data-tab="of-sale">Seasonal sales</button></div>
+    <div class="tabpanel on" id="of-disc"><div data-list="discounts"></div></div>
+    <div class="tabpanel" id="of-coupon"><div data-list="coupons"></div></div>
+    <div class="tabpanel" id="of-sale"><div data-list="sales"></div></div>
+  </section>
+
+  <!-- Accounts -->
+  <section class="view" id="v-accounts" data-title="Accounts">
+    <div class="page-head"><div class="grow"><h3>Accounts</h3><p>Supplier payments are recorded under Purchases.</p></div></div>
+    <div class="tabs"><button class="on" data-tab="ac-exp">Expenses</button><button data-tab="ac-rec">Payments received</button><button data-tab="ac-gst">GST summary</button></div>
+    <div class="tabpanel on" id="ac-exp"><div data-list="expenses"></div></div>
+    <div class="tabpanel" id="ac-rec"><div data-list="received"></div></div>
+    <div class="tabpanel" id="ac-gst"><div class="toolbar"><select data-period aria-label="Period"></select></div><div data-list="gst"></div></div>
+  </section>
+
+  <!-- Reports -->
+  <section class="view" id="v-reports" data-title="Reports">
+    <div class="page-head"><div class="grow"><h3>Reports</h3><p>Choose a report, then export it.</p></div></div>
+    <div class="grid g3" id="reportCards"></div>
+  </section>
+  <section class="view" id="v-report-view" data-title="Report" data-parent="reports">
+    <div class="page-head"><div class="grow"><div class="crumb"><a data-go="reports">Reports</a> / <span id="rName"></span></div><h3 id="rTitle"></h3></div>
+      <select data-period aria-label="Period" style="width:auto"></select></div>
+    <div class="grid g3" id="repStats"></div><div class="spacer"></div>
+    <div data-list="report"></div>
+  </section>
+
+  <!-- Staff -->
+  <section class="view" id="v-staff" data-title="Staff and roles">
+    <div class="page-head"><div class="grow"><h3>Staff and roles</h3></div></div>
+    <div class="tabs"><button class="on" data-tab="st-list">Staff</button><button data-tab="st-roles">Role permissions</button><button data-tab="st-att">Attendance</button></div>
+    <div class="tabpanel on" id="st-list"><div data-list="staff"></div></div>
+    <div class="tabpanel" id="st-roles"><div class="card flush"><div class="table-wrap" id="permTable"></div><div class="pager"><span>Ticked modules are visible to that role. The owner always has full access.</span><button class="btn primary" data-act="save-perms">Save permissions</button></div></div></div>
+    <div class="tabpanel" id="st-att"><div data-list="attendance"></div></div>
+  </section>
+
+  <!-- Settings -->
+  <section class="view" id="v-settings" data-title="Settings">
+    <div class="page-head"><div class="grow"><h3>Settings</h3></div></div>
+    <div class="tabs"><button class="on" data-tab="se-shop">Shop profile</button><button data-tab="se-tax">Tax rates</button><button data-tab="se-inv">Invoice format</button><button data-tab="se-not">Notifications</button></div>
+    <div class="tabpanel on" id="se-shop"><div class="card" style="max-width:640px" data-form="shop"><div class="form-grid">
+      <div class="field full"><label>Shop name *</label><input name="name"></div>
+      <div class="field"><label>Phone</label><input name="phone"></div><div class="field"><label>Email</label><input name="email" type="email"></div>
+      <div class="field full"><label>Address</label><textarea name="address" rows="2"></textarea></div>
+      <div class="field"><label>GSTIN</label><input name="gstin" maxlength="15"></div></div>
+      <p class="form-err" role="alert"></p>
+      <div class="quick"><button class="btn primary" data-act="save-form" data-form="shop">Save changes</button><button class="btn danger" data-act="reset-data">Reset sample data</button></div></div></div>
+    <div class="tabpanel" id="se-tax"><div data-list="taxes"></div></div>
+    <div class="tabpanel" id="se-inv"><div class="card" style="max-width:640px" data-form="invoice"><div class="form-grid">
+      <div class="field"><label>Invoice prefix</label><input name="prefix"></div><div class="field"><label>Next number *</label><input name="next" type="number" min="1"></div>
+      <div class="field"><label>Paper size</label><select name="paper"><option>A4</option><option>Thermal 80mm</option></select></div>
+      <div class="field full"><label>Footer note</label><input name="footer"></div></div>
+      <p class="form-err" role="alert"></p><button class="btn primary" data-act="save-form" data-form="invoice">Save changes</button></div></div>
+    <div class="tabpanel" id="se-not"><div class="card" style="max-width:640px" data-form="notify">
+      <label class="switch"><span>Low stock alerts on the dashboard</span><input type="checkbox" name="lowstock"></label>
+      <label class="switch"><span>New order alerts</span><input type="checkbox" name="orders"></label>
+      <label class="switch"><span>Supplier payment reminders</span><input type="checkbox" name="supplier"></label>
+      <label class="switch"><span>Daily sales summary on email</span><input type="checkbox" name="daily"></label>
+      <div class="spacer"></div><button class="btn primary" data-act="save-form" data-form="notify">Save changes</button></div></div>
+  </section>
+
+  <!-- Profile -->
+  <section class="view" id="v-profile" data-title="My profile">
+    <div class="page-head"><div class="grow"><h3>My profile</h3></div></div>
+    <div class="card" style="max-width:560px" data-form="profile"><div class="form-grid">
+      <div class="field"><label>Name *</label><input name="name"></div><div class="field"><label>Role</label><input name="role" disabled></div>
+      <div class="field"><label>Email *</label><input name="email" type="email"></div><div class="field"><label>Phone</label><input name="phone"></div>
+      <div class="field full"><label>New password</label><input name="pw" type="password" autocomplete="new-password" placeholder="Leave blank to keep current (6+ characters)"></div></div>
+      <p class="form-err" role="alert"></p><button class="btn primary" data-act="save-form" data-form="profile">Save changes</button></div>
+  </section>
+
+  </main>
+</div>
+</div>
+
+<div id="modalRoot"></div>
+<div id="printArea" class="print-area"></div>
+<div id="toast" class="off" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
